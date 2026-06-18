@@ -1,58 +1,56 @@
 package idlegame;
 
 public class GameState {
-	private static double mass;
-	private static double massPerSecond;
-	private static int numGens;
-	private static double generatorPrice;
-	private static double globalMultiplier = 1.0;
+	private double lines;
+	private double linesPerSecond;
+	private int numAgents;
+	private double agentPrice;
+	private double globalMultiplier = 1.0;
 	
 	public GameState() {
-		mass = 0.0;
-		massPerSecond = 1.0;
-		numGens = 0;
-		generatorPrice = 10;
+		lines = 0.0;
+		linesPerSecond = 1.0;
+		numAgents = 0;
+		agentPrice = 10;
 	}
 	
 	//getters
-	public double getMass() {
-		return mass;
+	public double getLines() {
+		return lines;
 	}
 	
-	public double getMassPerSecond() {
-		return massPerSecond;
+	public double getLinesPerSecond() {
+		return linesPerSecond;
 	}
 	
 	
-	public int numGens() {
-		return numGens();
+	public int getNumAgents() {
+		return numAgents;
 	}
 	
-	public double getGeneratorPrice() {
-		return generatorPrice;
+	public double getAgentPrice() {
+		return agentPrice;
 	}
 	
 	
 	//mass methods
-	public void buyGenerator() {
-		if (mass >= generatorPrice) {
-			mass -= generatorPrice;
-			numGens ++;
-			generatorPrice *= 1.5;
+	public void buyAgent() {
+		if (lines >= agentPrice) {
+			lines -= agentPrice;
+			numAgents ++;
+			agentPrice *= 1.5;
 			
-			updateMassPerSecond();
-		} else {
-			System.out.println("Not enough mass.");
+			updateLinesPerSecond();
 		}
 	}
 	
-	public void waitOneSecond() {
-		mass += massPerSecond;
-		System.out.println("Mass increasted to " + mass);
+	
+	public void updateLinesPerSecond() {
+		linesPerSecond = numAgents +1; 
 	}
 	
-	public void updateMassPerSecond() {
-		massPerSecond = numGens +1; 
+	public void tick() {
+		lines += (linesPerSecond * 0.1);
 	}
 	
 	
