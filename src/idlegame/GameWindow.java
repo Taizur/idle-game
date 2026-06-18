@@ -11,6 +11,7 @@ import javax.swing.BorderFactory;
 import java.awt.BorderLayout;
 import java.awt.GridBagLayout;
 import java.awt.Dimension;
+import javax.swing.JOptionPane;
 
 
 public class GameWindow extends JFrame {
@@ -24,6 +25,8 @@ public class GameWindow extends JFrame {
 	private JLabel agentsLabel;
 	private JButton buyAgentButton;
 	private Timer gameTimer;
+	private JButton createProgramButton;
+	private JPanel topPanel;
 	
 	
 	public GameWindow() {
@@ -47,6 +50,11 @@ public class GameWindow extends JFrame {
 		buttonPanel.setBackground(Color.BLACK);
 		buttonPanel.setLayout(new GridLayout(0,1,0,10));
 		
+		topPanel = new JPanel();
+		topPanel.setBackground(Color.BLACK);
+		topPanel.setLayout(new BorderLayout());
+		
+		
 		//make Labels
 		linesLabel = new JLabel("Lines of code: 0");
 		linesLabel.setForeground(Color.WHITE);
@@ -63,10 +71,38 @@ public class GameWindow extends JFrame {
 		buyAgentButton.setBackground(Color.DARK_GRAY);
 		buyAgentButton.setFocusPainted(false);
 		buyAgentButton.setRolloverEnabled(false);
-		
+				
 		buyAgentButton.addActionListener(e -> {
 			state.buyAgent();
 			updateLabels();
+		});
+		
+		createProgramButton = new JButton("Create program: " + state.getCreateProgramPrice());
+		createProgramButton.setForeground(Color.WHITE);
+		createProgramButton.setBackground(Color.DARK_GRAY);
+		createProgramButton.setFocusPainted(false);
+		createProgramButton.setRolloverEnabled(false);
+		
+		createProgramButton.addActionListener(e -> {
+			if (!state.canCreateProgram()) {
+				return;
+			}
+			
+			int pointsGained = state.calculateProgramPoints();
+			
+			int choice = JOptionPane.showConfirmDialog(
+					this,
+					"Are you sure you want to create a program\n\n" +
+					"This will reset your current progress.\n" +
+					"You will gain " + pointsGained + "program points.\n" +
+					"Program points can be spent on permenant upgrades.\n",
+					"Create Program?",
+					JOptionPane.YES_NO_OPTION
+					);
+			if (choice == JOptionPane.YES_OPTION) {
+				state.createProgram();
+				updateLabels();
+			}
 		});
 		
 		//add everything to panel
@@ -76,9 +112,11 @@ public class GameWindow extends JFrame {
 		
 		buttonPanel.add(buyAgentButton);
 		
-		mainPanel.add(statsPanel, BorderLayout.NORTH);
 		mainPanel.add(buttonPanel, BorderLayout.SOUTH);
+		mainPanel.add(topPanel, BorderLayout.NORTH);
 		
+		topPanel.add(statsPanel, BorderLayout.WEST);
+		topPanel.add(createProgramButton, BorderLayout.EAST);
 		
 		//add panels to window
 		add(mainPanel, BorderLayout.CENTER);
@@ -105,7 +143,8 @@ public class GameWindow extends JFrame {
 		buyAgentButton.setText(String.format("Buy AI Agent: %.1f", state.getAgentPrice()));
 		buyAgentButton.setEnabled(state.getLines() >= state.getAgentPrice());
 		
-	}
-	
-	
+		createProgramButton.setText(String.format("Create program: %.1f", state.getCreateProgramPrice()));
+		createProgramButton.setEnabled(state.getLines() >= state.getCreateProgramPrice());
+		
+	}	
 }
