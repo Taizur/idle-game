@@ -1,5 +1,10 @@
 package idlegame;
 
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.PrintWriter;
+import java.util.Scanner;
+
 public class GameState {
 	private double lines;
 	private double linesPerSecond;
@@ -10,6 +15,7 @@ public class GameState {
 	private double globalMultiplier = 1.0;
 	private int programPoints = 0;
 	private final double PROGRAM_PRICE_MULTIPLIER = 1.5;
+	private final String SAVE_FILE = "save.txt";
 	
 	public GameState() {
 		lines = 0.0;
@@ -93,6 +99,48 @@ public class GameState {
 		return (lines > createProgramPrice);
 	}
 	
+	public void saveGame() {
+		try {
+			PrintWriter writer = new PrintWriter(SAVE_FILE);
+			
+			writer.println(lines);
+			writer.println(linesPerSecond);
+			writer.println(numAgents);
+			writer.println(agentPrice);
+			writer.println(globalMultiplier);
+			writer.println(programPoints);
+			writer.println(createProgramPrice);
+			writer.println(numPrograms);
+			
+			writer.close();
+		}
+		catch (FileNotFoundException e) {
+			System.out.println("Could not save game.");
+		}
+	}
+	
+	public void loadGame() {
+		try {
+			File saveFile = new File(SAVE_FILE);
+			Scanner reader = new Scanner(saveFile);
+			
+			lines = reader.nextDouble();
+			linesPerSecond = reader.nextDouble();
+			numAgents = reader.nextInt();
+			agentPrice = reader.nextDouble();
+			globalMultiplier = reader.nextDouble();
+			programPoints = reader.nextInt();
+			createProgramPrice = reader.nextDouble();
+			numPrograms = reader.nextInt();
+			
+			reader.close();
+		}
+		
+		catch (FileNotFoundException e) {
+			System.out.println("No save file found. Starting new game.");
+			
+		}
+	}
 	
 	
 	

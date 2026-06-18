@@ -12,11 +12,14 @@ import java.awt.BorderLayout;
 import java.awt.GridBagLayout;
 import java.awt.Dimension;
 import javax.swing.JOptionPane;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 
 
 public class GameWindow extends JFrame {
 	
 	GameState state = new GameState();
+	
 	private JPanel mainPanel;
 	private JPanel statsPanel;
 	private JPanel buttonPanel;
@@ -30,11 +33,23 @@ public class GameWindow extends JFrame {
 	
 	
 	public GameWindow() {
+		state.loadGame();
 		//Make the window
 		setTitle("Idle Vibe Coder");
 		setSize(400, 250);
-		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
 		setLayout(new BorderLayout());
+		
+		addWindowListener(new WindowAdapter() {
+			@Override
+			public void windowClosing(WindowEvent e) {
+				state.saveGame();
+				dispose();
+				System.exit(0);
+			}
+		});
+		
+		
 		
 		//make panels
 		mainPanel = new JPanel();
@@ -94,7 +109,7 @@ public class GameWindow extends JFrame {
 					this,
 					"Are you sure you want to create a program\n\n" +
 					"This will reset your current progress.\n" +
-					"You will gain " + pointsGained + "program points.\n" +
+					"You will gain " + pointsGained + " program points.\n" +
 					"Program points can be spent on permenant upgrades.\n",
 					"Create Program?",
 					JOptionPane.YES_NO_OPTION
