@@ -14,6 +14,8 @@ import java.awt.Dimension;
 import javax.swing.JOptionPane;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import javax.swing.JTabbedPane;
+
 
 
 public class GameWindow extends JFrame {
@@ -30,6 +32,11 @@ public class GameWindow extends JFrame {
 	private Timer gameTimer;
 	private JButton createProgramButton;
 	private JPanel topPanel;
+	private JTabbedPane tabbedPane;
+	private JPanel upgradesPanel;
+	private JLabel upgradesLabel;
+	private JButton buyBetterPromptsButton;
+
 	
 	
 	public GameWindow() {
@@ -69,6 +76,13 @@ public class GameWindow extends JFrame {
 		topPanel.setBackground(Color.BLACK);
 		topPanel.setLayout(new BorderLayout());
 		
+		tabbedPane = new JTabbedPane();
+		
+		upgradesPanel = new JPanel();
+		upgradesPanel.setBackground(Color.BLACK);
+		upgradesPanel.setLayout(new GridLayout(0, 1, 0, 10));
+		upgradesPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+		
 		
 		//make Labels
 		linesLabel = new JLabel("Lines of code: 0");
@@ -80,7 +94,11 @@ public class GameWindow extends JFrame {
 		agentsLabel = new JLabel("AI Agents: " + state.getNumAgents());
 		agentsLabel.setForeground(Color.WHITE);
 		
+
+		
 		//make buttons
+		
+		//button for buying agents
 		buyAgentButton = new JButton("Buy AI Agent: " + state.getAgentPrice());
 		buyAgentButton.setForeground(Color.WHITE);
 		buyAgentButton.setBackground(Color.DARK_GRAY);
@@ -92,6 +110,7 @@ public class GameWindow extends JFrame {
 			updateLabels();
 		});
 		
+		//button for creating a program (prestige)
 		createProgramButton = new JButton("Create program: " + state.getCreateProgramPrice());
 		createProgramButton.setForeground(Color.WHITE);
 		createProgramButton.setBackground(Color.DARK_GRAY);
@@ -120,6 +139,26 @@ public class GameWindow extends JFrame {
 			}
 		});
 		
+		//button for buying better prompts
+		buyBetterPromptsButton = new JButton( "<html>" +
+			    "<b>Better AI Prompts</b><br>" +
+			    "AI Agents produce an extra 0.25 lines of code per level.<br>" +
+			    "Level: " + state.getBetterPromptsLevel() + "<br>" +
+			    "Cost: " + String.format("%.0f", state.getBetterPromptsPrice()) + " Program Points" +
+			    "</html>");
+		buyBetterPromptsButton.setForeground(Color.WHITE);
+		buyBetterPromptsButton.setBackground(Color.DARK_GRAY);
+		buyBetterPromptsButton.setFocusPainted(false);
+		buyBetterPromptsButton.setRolloverEnabled(false);
+		
+		buyBetterPromptsButton.addActionListener(e -> {
+			if (!state.canBuyBetterPrompts()) {
+				return;
+			}
+			state.buyBetterPrompts();
+			updateLabels();
+		});
+		
 		//add everything to panel
 		statsPanel.add(linesLabel);
 		statsPanel.add(perSecondLabel);
@@ -133,8 +172,14 @@ public class GameWindow extends JFrame {
 		topPanel.add(statsPanel, BorderLayout.WEST);
 		topPanel.add(createProgramButton, BorderLayout.EAST);
 		
+		upgradesPanel.add(buyBetterPromptsButton);
+		
 		//add panels to window
-		add(mainPanel, BorderLayout.CENTER);
+		tabbedPane.addTab("main",  mainPanel);
+		tabbedPane.addTab("Upgrades", upgradesPanel);
+		
+		//add tabs to window
+		add(tabbedPane, BorderLayout.CENTER);
 		
 		//set starting label text
 		updateLabels();
@@ -161,5 +206,12 @@ public class GameWindow extends JFrame {
 		createProgramButton.setText(String.format("Create program: %.1f", state.getCreateProgramPrice()));
 		createProgramButton.setEnabled(state.getLines() >= state.getCreateProgramPrice());
 		
+		buyBetterPromptsButton.setText(String.format("<html>" +
+			    "<b>Better AI Prompts</b><br>" +
+			    "AI Agents produce an extra 0.25 lines of code per level.<br>" +
+			    "Level: " + state.getBetterPromptsLevel() + "<br>" +
+			    "Cost: " + String.format("%.0f", state.getBetterPromptsPrice()) + " Program Points" +
+			    "</html>"));
+		buyBetterPromptsButton.setEnabled(state.getProgramPoints() >= state.getBetterPromptsPrice());
 	}	
 }

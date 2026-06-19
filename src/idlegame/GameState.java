@@ -16,6 +16,9 @@ public class GameState {
 	private int programPoints = 0;
 	private final double PROGRAM_PRICE_MULTIPLIER = 1.5;
 	private final String SAVE_FILE = "save.txt";
+	private int betterPromptsLevel = 0;
+	private double betterPromptsPrice = 1;
+	private double agentsMultiplier = 1;
 	
 	public GameState() {
 		lines = 0.0;
@@ -47,6 +50,18 @@ public class GameState {
 		return createProgramPrice;
 	}
 	
+	public double getBetterPromptsPrice() {
+		return betterPromptsPrice;
+	}
+	
+	public int getBetterPromptsLevel() {
+		return betterPromptsLevel;
+	}
+	
+	public double getProgramPoints() {
+		return programPoints;
+	}
+	
 	
 	//helper methods
 	public void buyAgent() {
@@ -61,7 +76,7 @@ public class GameState {
 	
 	
 	public void updateLinesPerSecond() {
-		linesPerSecond = numAgents +1; 
+		linesPerSecond = (numAgents * agentsMultiplier) +1; 
 	}
 	
 	public void tick() {
@@ -69,8 +84,8 @@ public class GameState {
 	}
 	
 	public void createProgram() {
-		createProgramPrice *= PROGRAM_PRICE_MULTIPLIER;
 		int tempProgramPoints = calculateProgramPoints();
+		createProgramPrice *= PROGRAM_PRICE_MULTIPLIER;
 		programPoints += tempProgramPoints;
 		numPrograms += tempProgramPoints;
 		lines = 0;
@@ -140,8 +155,27 @@ public class GameState {
 			System.out.println("No save file found. Starting new game.");
 			
 		}
+		
 	}
 	
+	public void buyBetterPrompts() {
+		
+		if (programPoints >= betterPromptsPrice) {
+			agentsMultiplier += 0.25;
+			betterPromptsLevel += 1;
+			betterPromptsPrice *= 2;
+			programPoints -= 1;
+			updateLinesPerSecond();
+		}
+	}
+	
+	public boolean canBuyBetterPrompts() {
+		if (programPoints >= betterPromptsPrice) {
+			return true;
+		} else {
+			return false;
+		}
+	}
 	
 	
 	
