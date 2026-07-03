@@ -9,8 +9,6 @@ import java.awt.GridLayout;
 import javax.swing.Timer;
 import javax.swing.BorderFactory;
 import java.awt.BorderLayout;
-import java.awt.GridBagLayout;
-import java.awt.Dimension;
 import javax.swing.JOptionPane;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
@@ -27,23 +25,28 @@ public class GameWindow extends JFrame {
 	private JPanel buttonPanel;
 	private JLabel linesLabel;
 	private JLabel perSecondLabel;
-	private JLabel agentsLabel;
-	private JButton buyAgentButton;
+	private JLabel devsLabel;
+	private JButton hireJuniorDevButton;
 	private Timer gameTimer;
 	private JButton createProgramButton;
 	private JPanel topPanel;
 	private JTabbedPane tabbedPane;
-	private JPanel upgradesPanel;
-	private JLabel upgradesLabel;
-	private JButton buyBetterPromptsButton;
-
+	private ProgramUpgradesPanel upgradesPanel;
+	private JLabel modifierLabel;
+	private JPanel settingsPanel;
+	private JButton newSaveButton;
+	private JPanel startupPanel;
+	private JButton launchStartupButton;
+	private JPanel prestigeButtonsPanel;
+	
 	
 	
 	public GameWindow() {
 		state.loadGame();
+		
 		//Make the window
-		setTitle("Idle Vibe Coder");
-		setSize(400, 250);
+		setTitle("Idle Coding Empire");
+		setSize(800, 500);
 		setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
 		setLayout(new BorderLayout());
 		
@@ -78,11 +81,22 @@ public class GameWindow extends JFrame {
 		
 		tabbedPane = new JTabbedPane();
 		
-		upgradesPanel = new JPanel();
-		upgradesPanel.setBackground(Color.BLACK);
-		upgradesPanel.setLayout(new GridLayout(0, 1, 0, 10));
-		upgradesPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+		upgradesPanel = new ProgramUpgradesPanel(state);
 		
+		settingsPanel = new JPanel();
+		settingsPanel.setBackground(Color.BLACK);
+		settingsPanel.setLayout(new GridLayout(0,1,0,10));
+		settingsPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+		
+		startupPanel = new JPanel();
+		startupPanel.setBackground(Color.BLACK);
+		startupPanel.setLayout(new GridLayout(0,1,0,10));
+		startupPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+		
+		prestigeButtonsPanel = new JPanel();
+		prestigeButtonsPanel.setBackground(Color.BLACK);
+		prestigeButtonsPanel.setLayout(new GridLayout(0,1,0,10));
+
 		
 		//make Labels
 		linesLabel = new JLabel("Lines of code: 0");
@@ -91,31 +105,28 @@ public class GameWindow extends JFrame {
 		perSecondLabel = new JLabel("Lines per second: " + state.getLinesPerSecond());
 		perSecondLabel.setForeground(Color.WHITE);
 		
-		agentsLabel = new JLabel("AI Agents: " + state.getNumAgents());
-		agentsLabel.setForeground(Color.WHITE);
+		devsLabel = new JLabel("Junior Developers: " + state.getNumJuniorDevs());
+		devsLabel.setForeground(Color.WHITE);
+		
+		modifierLabel = new JLabel("Each Junior Developer producing " + state.getDevsMultiplier() +" lines per second.");
+		modifierLabel.setForeground(Color.WHITE);
 		
 
 		
 		//make buttons
 		
-		//button for buying agents
-		buyAgentButton = new JButton("Buy AI Agent: " + state.getAgentPrice());
-		buyAgentButton.setForeground(Color.WHITE);
-		buyAgentButton.setBackground(Color.DARK_GRAY);
-		buyAgentButton.setFocusPainted(false);
-		buyAgentButton.setRolloverEnabled(false);
+		//button for hiring Junior Developers
+		hireJuniorDevButton = new JButton("Hire a Junior Developer: " + state.getDevPrice());
+		styleButton(hireJuniorDevButton);
 				
-		buyAgentButton.addActionListener(e -> {
-			state.buyAgent();
+		hireJuniorDevButton.addActionListener(e -> {
+			state.hireDev();
 			updateLabels();
 		});
 		
 		//button for creating a program (prestige)
-		createProgramButton = new JButton("Create program: " + state.getCreateProgramPrice());
-		createProgramButton.setForeground(Color.WHITE);
-		createProgramButton.setBackground(Color.DARK_GRAY);
-		createProgramButton.setFocusPainted(false);
-		createProgramButton.setRolloverEnabled(false);
+		createProgramButton = new JButton("Create program: " + state.getCreateProgramPrice() + " lines");
+		styleButton(createProgramButton);
 		
 		createProgramButton.addActionListener(e -> {
 			if (!state.canCreateProgram()) {
@@ -126,10 +137,10 @@ public class GameWindow extends JFrame {
 			
 			int choice = JOptionPane.showConfirmDialog(
 					this,
-					"Are you sure you want to create a program\n\n" +
+					"Are you sure you want to create a program?\n\n" +
 					"This will reset your current progress.\n" +
 					"You will gain " + pointsGained + " program points.\n" +
-					"Program points can be spent on permenant upgrades.\n",
+					"Program points can be spent on permanant upgrades.\n",
 					"Create Program?",
 					JOptionPane.YES_NO_OPTION
 					);
@@ -139,44 +150,62 @@ public class GameWindow extends JFrame {
 			}
 		});
 		
-		//button for buying better prompts
-		buyBetterPromptsButton = new JButton( "<html>" +
-			    "<b>Better AI Prompts</b><br>" +
-			    "AI Agents produce an extra 0.25 lines of code per level.<br>" +
-			    "Level: " + state.getBetterPromptsLevel() + "<br>" +
-			    "Cost: " + String.format("%.0f", state.getBetterPromptsPrice()) + " Program Points" +
-			    "</html>");
-		buyBetterPromptsButton.setForeground(Color.WHITE);
-		buyBetterPromptsButton.setBackground(Color.DARK_GRAY);
-		buyBetterPromptsButton.setFocusPainted(false);
-		buyBetterPromptsButton.setRolloverEnabled(false);
 		
-		buyBetterPromptsButton.addActionListener(e -> {
-			if (!state.canBuyBetterPrompts()) {
-				return;
-			}
-			state.buyBetterPrompts();
+		
+
+		//button for new save
+		newSaveButton = new JButton("Create New Save");
+		styleButton(newSaveButton);
+		
+		newSaveButton.addActionListener(e -> {
+			state.newSave();
 			updateLabels();
 		});
 		
+		
+		
+		
+		//button for 2nd prestige "Launch Startup"
+		launchStartupButton = new JButton( "<html><div style='text-align: center;'>"
+			    + "Launch Startup<br>"
+			    + "Requires 15 total programs created<br>"
+			    + "Programs created: " + state.getLifetimeProgramPoints() + "/" + state.getLaunchStartupPrice()
+			    + "</div></html>");
+		styleButton(launchStartupButton);
+		
+		launchStartupButton.addActionListener(e -> {
+			if (state.getLifetimeProgramPoints() >= state.getLaunchStartupPrice()) {
+				state.launchStartup();
+				updateLabels();
+			}
+		});
+	
 		//add everything to panel
 		statsPanel.add(linesLabel);
 		statsPanel.add(perSecondLabel);
-		statsPanel.add(agentsLabel);
+		statsPanel.add(devsLabel);
+		statsPanel.add(modifierLabel);
 		
-		buttonPanel.add(buyAgentButton);
+		buttonPanel.add(hireJuniorDevButton);
 		
 		mainPanel.add(buttonPanel, BorderLayout.SOUTH);
 		mainPanel.add(topPanel, BorderLayout.NORTH);
 		
-		topPanel.add(statsPanel, BorderLayout.WEST);
-		topPanel.add(createProgramButton, BorderLayout.EAST);
+		prestigeButtonsPanel.add(createProgramButton);
+		prestigeButtonsPanel.add(launchStartupButton);
 		
-		upgradesPanel.add(buyBetterPromptsButton);
+		topPanel.add(statsPanel, BorderLayout.WEST);
+		topPanel.add(prestigeButtonsPanel, BorderLayout.EAST);
+		
+		
+		
+		settingsPanel.add(newSaveButton);
 		
 		//add panels to window
-		tabbedPane.addTab("main",  mainPanel);
-		tabbedPane.addTab("Upgrades", upgradesPanel);
+		tabbedPane.addTab("Main",  mainPanel);
+		tabbedPane.addTab("Program Upgrades", upgradesPanel);
+		tabbedPane.addTab("Startup Upgrades", startupPanel);
+		tabbedPane.addTab("Settings", settingsPanel);
 		
 		//add tabs to window
 		add(tabbedPane, BorderLayout.CENTER);
@@ -196,22 +225,38 @@ public class GameWindow extends JFrame {
 	}
 	
 	private void updateLabels() {
+		boolean canLaunchStartup = state.getLifetimeProgramPoints() >= state.getLaunchStartupPrice();
+		String launchStartupColor = canLaunchStartup ? "white" : "#A9A9A9";
+		
 		linesLabel.setText(String.format("Lines of code: %.1f", state.getLines()));
 		perSecondLabel.setText("Lines per second: " + state.getLinesPerSecond());
-		agentsLabel.setText("AI Agents: " + state.getNumAgents());
+		devsLabel.setText("Junior Developers: " + state.getNumJuniorDevs());
+		modifierLabel.setText("Each Junior Developer producing " + state.getDevsMultiplier() +" lines per second.");
 		
-		buyAgentButton.setText(String.format("Buy AI Agent: %.1f", state.getAgentPrice()));
-		buyAgentButton.setEnabled(state.getLines() >= state.getAgentPrice());
+		hireJuniorDevButton.setText(String.format("Hire Junior Dev: %.1f", state.getDevPrice()) + " lines");
+		hireJuniorDevButton.setEnabled(state.getLines() >= state.getDevPrice());
 		
-		createProgramButton.setText(String.format("Create program: %.1f", state.getCreateProgramPrice()));
+		createProgramButton.setText(String.format("Create program: %.1f", state.getCreateProgramPrice()) + " lines.");
 		createProgramButton.setEnabled(state.getLines() >= state.getCreateProgramPrice());
 		
-		buyBetterPromptsButton.setText(String.format("<html>" +
-			    "<b>Better AI Prompts</b><br>" +
-			    "AI Agents produce an extra 0.25 lines of code per level.<br>" +
-			    "Level: " + state.getBetterPromptsLevel() + "<br>" +
-			    "Cost: " + String.format("%.0f", state.getBetterPromptsPrice()) + " Program Points" +
-			    "</html>"));
-		buyBetterPromptsButton.setEnabled(state.getProgramPoints() >= state.getBetterPromptsPrice());
-	}	
+		launchStartupButton.setText(
+									"<html><center>"
+									+ "<font color='" + launchStartupColor + "'>"
+									+ "Launch Startup<br>"
+									+ "Requires " + state.getLaunchStartupPrice() + " total programs created<br>"
+									+ "Programs created: " + state.getLifetimeProgramPoints() + "/" + state.getLaunchStartupPrice()
+									+ "</font>"
+									+ "</center></html>"
+									);
+		launchStartupButton.setEnabled(canLaunchStartup);
+		
+		upgradesPanel.updateLabels();
+		}	
+		
+	private void styleButton(JButton button) {
+		button.setForeground(Color.WHITE);
+		button.setBackground(Color.DARK_GRAY);
+		button.setFocusPainted(false);
+		button.setRolloverEnabled(false);
+	}
 }

@@ -8,24 +8,32 @@ import java.util.Scanner;
 public class GameState {
 	private double lines;
 	private double linesPerSecond;
-	private int numAgents;
-	private double agentPrice;
+	private int numJuniorDevs;
+	private double devPrice;
 	private double createProgramPrice;
 	private int numPrograms;
 	private double globalMultiplier = 1.0;
 	private int programPoints = 0;
-	private final double PROGRAM_PRICE_MULTIPLIER = 1.5;
+	private final double PROGRAM_PRICE_MULTIPLIER = 1.25;
 	private final String SAVE_FILE = "save.txt";
-	private int betterPromptsLevel = 0;
-	private double betterPromptsPrice = 1;
-	private double agentsMultiplier = 1;
+	private int betterIDELevel = 0;
+	private double betterIDEPrice = 1;
+	private double devsMultiplier = 1;
+	private double betterIDETruePrice = 1;
+	private boolean ergonomicKeyboard = false;
+	private int lifetimeProgramPoints = 0;
+	private int launchStartupPrice = 15;
+	private int startupCapital;
+	private double startupPriceMultiplier = 1.25;
+	
 	
 	public GameState() {
-		lines = 0.0;
+		lines = 1.0;
 		linesPerSecond = 1.0;
-		numAgents = 0;
-		agentPrice = 10;
+		numJuniorDevs = 0;
+		devPrice = 10;
 		createProgramPrice = 1000;
+		launchStartupPrice = 15;
 	}
 	
 	//getters
@@ -38,37 +46,58 @@ public class GameState {
 	}
 	
 	
-	public int getNumAgents() {
-		return numAgents;
+	public int getNumJuniorDevs() {
+		return numJuniorDevs;
 	}
 	
-	public double getAgentPrice() {
-		return agentPrice;
+	public double getDevPrice() {
+		return devPrice;
 	}
 	
 	public double getCreateProgramPrice() {
 		return createProgramPrice;
 	}
 	
-	public double getBetterPromptsPrice() {
-		return betterPromptsPrice;
+	public double getBetterIDEPrice() {
+		return betterIDEPrice;
 	}
 	
-	public int getBetterPromptsLevel() {
-		return betterPromptsLevel;
+	public int getBetterIDELevel() {
+		return betterIDELevel;
 	}
 	
-	public double getProgramPoints() {
+	public int getProgramPoints() {
 		return programPoints;
 	}
 	
+	 public double getDevsMultiplier() {
+		 return devsMultiplier;
+	 }
+	 
+	 public boolean getErgonomicKeyboard() {
+		 return ergonomicKeyboard;
+	 }
+	 
+	 public int getLifetimeProgramPoints() {
+		 return lifetimeProgramPoints;
+	 }
+	 
+	 public int getLaunchStartupPrice() {
+		 return launchStartupPrice;
+	 }
 	
+	 public int getStartupCapital() {
+		 return startupCapital;
+	 }
+	 
+	 
+	 
 	//helper methods
-	public void buyAgent() {
-		if (lines >= agentPrice) {
-			lines -= agentPrice;
-			numAgents ++;
-			agentPrice *= 1.5;
+	public void hireDev() {
+		if (lines >= devPrice) {
+			lines -= devPrice;
+			numJuniorDevs ++;
+			devPrice = (int) (devPrice * 1.12);
 			
 			updateLinesPerSecond();
 		}
@@ -76,7 +105,7 @@ public class GameState {
 	
 	
 	public void updateLinesPerSecond() {
-		linesPerSecond = (numAgents * agentsMultiplier) +1; 
+		linesPerSecond = (numJuniorDevs * devsMultiplier) +1; 
 	}
 	
 	public void tick() {
@@ -85,13 +114,18 @@ public class GameState {
 	
 	public void createProgram() {
 		int tempProgramPoints = calculateProgramPoints();
-		createProgramPrice *= PROGRAM_PRICE_MULTIPLIER;
+
 		programPoints += tempProgramPoints;
 		numPrograms += tempProgramPoints;
+		lifetimeProgramPoints += tempProgramPoints;
+		
+		for (int i = 0; i < tempProgramPoints; i++) {
+			createProgramPrice *= PROGRAM_PRICE_MULTIPLIER;
+		}
 		lines = 0;
-		linesPerSecond = 1.0;
-		numAgents = 1;
-		agentPrice = 10.0;
+		numJuniorDevs = 0;
+		devPrice = 10.0;
+		linesPerSecond = 1.0 + (numJuniorDevs * devsMultiplier);
 		
 		
 	}
@@ -101,7 +135,7 @@ public class GameState {
 		double tempPrice = createProgramPrice;
 		int points = 0;
 		
-		while (tempLines > tempPrice) {
+		while (tempLines >= tempPrice) {
 			tempLines -= tempPrice;
 			points ++;
 			tempPrice *= PROGRAM_PRICE_MULTIPLIER;
@@ -120,12 +154,21 @@ public class GameState {
 			
 			writer.println(lines);
 			writer.println(linesPerSecond);
-			writer.println(numAgents);
-			writer.println(agentPrice);
+			writer.println(numJuniorDevs);
+			writer.println(devPrice);
 			writer.println(globalMultiplier);
 			writer.println(programPoints);
 			writer.println(createProgramPrice);
 			writer.println(numPrograms);
+			writer.println(betterIDEPrice);
+			writer.println(betterIDELevel);
+			writer.println(devsMultiplier);
+			writer.println(betterIDETruePrice);
+			writer.println(ergonomicKeyboard);
+			writer.println(lifetimeProgramPoints);
+			writer.println(launchStartupPrice);
+			writer.println(startupCapital);
+			
 			
 			writer.close();
 		}
@@ -141,12 +184,20 @@ public class GameState {
 			
 			lines = reader.nextDouble();
 			linesPerSecond = reader.nextDouble();
-			numAgents = reader.nextInt();
-			agentPrice = reader.nextDouble();
+			numJuniorDevs = reader.nextInt();
+			devPrice = reader.nextDouble();
 			globalMultiplier = reader.nextDouble();
 			programPoints = reader.nextInt();
 			createProgramPrice = reader.nextDouble();
 			numPrograms = reader.nextInt();
+			betterIDEPrice = reader.nextDouble();
+			betterIDELevel = reader.nextInt();
+			devsMultiplier = reader.nextDouble();
+			betterIDETruePrice = reader.nextDouble();
+			ergonomicKeyboard = reader.nextBoolean();
+			lifetimeProgramPoints = reader.nextInt();
+			launchStartupPrice = reader.nextInt();
+			startupCapital = reader.nextInt();
 			
 			reader.close();
 		}
@@ -158,25 +209,97 @@ public class GameState {
 		
 	}
 	
-	public void buyBetterPrompts() {
-		
-		if (programPoints >= betterPromptsPrice) {
-			agentsMultiplier += 0.25;
-			betterPromptsLevel += 1;
-			betterPromptsPrice *= 2;
-			programPoints -= 1;
-			updateLinesPerSecond();
-		}
+	public void buyBetterIDE() {
+	    int price = (int) betterIDEPrice;
+
+	    if (programPoints >= price) {
+	        programPoints -= price;
+
+	        devsMultiplier *= 1.5;
+	        betterIDELevel++;
+
+	        betterIDETruePrice *= 1.5;
+	        betterIDEPrice = (int) betterIDETruePrice;
+
+	        updateLinesPerSecond();
+	    }
 	}
 	
-	public boolean canBuyBetterPrompts() {
-		if (programPoints >= betterPromptsPrice) {
+	public boolean canBuyBetterIDE() {
+		if (programPoints >= betterIDEPrice) {
 			return true;
 		} else {
 			return false;
 		}
 	}
 	
+	public void newSave() {
+		lines = 1;
+		linesPerSecond = 1.0;
+		numJuniorDevs = 0;
+		devPrice = 10.0;
+		
+		programPoints = 0;
+		numPrograms = 0;
+		createProgramPrice = 1000.0;
+		
+		devsMultiplier = 1.0;
+		betterIDELevel = 0;
+		betterIDEPrice = 1.0;
+		
+		saveGame();
+	}
+
+	public void buyErgonomicKeyboard() {
+		if (programPoints >= 4) {
+			programPoints -= 4;
+			ergonomicKeyboard = true;
+			devsMultiplier *=4;
+		}
+	}
 	
+	public void launchStartup() {
+		int gainedCapital = calculateStartupCapital();
+		
+		if (gainedCapital <= 0) {
+			return;
+		}
+		
+		startupCapital += gainedCapital;
+		
+		for (int i = 0; i< gainedCapital; i++) {
+			launchStartupPrice = (int) (launchStartupPrice * startupPriceMultiplier + 1);
+		}
+		
+		lines = 0;
+		linesPerSecond = 1;
+		numJuniorDevs = 0;
+		devPrice = 10;
+		createProgramPrice = 1000;
+		numPrograms = 0;
+		programPoints = 0;
+		lifetimeProgramPoints = 0;
+		betterIDELevel = 0;
+		betterIDEPrice = 1;
+		devsMultiplier = 1;
+		betterIDETruePrice = 1;
+		ergonomicKeyboard = false;
+		
+		updateLinesPerSecond();
+	}
 	
+	public int calculateStartupCapital() {
+		int tempProgramPoints = lifetimeProgramPoints;
+		int tempLaunchStartupPrice = launchStartupPrice;
+		int tempCapital = 0;
+		
+		while (tempProgramPoints >= tempLaunchStartupPrice) {
+			tempProgramPoints -= tempLaunchStartupPrice;
+			tempCapital++;
+			
+			tempLaunchStartupPrice = (int) (tempLaunchStartupPrice * startupPriceMultiplier + 1);
+		}
+		return tempCapital;
+	}
 }
+
