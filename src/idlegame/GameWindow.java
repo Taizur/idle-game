@@ -34,7 +34,6 @@ public class GameWindow extends JFrame {
 	private ProgramUpgradesPanel upgradesPanel;
 	private JLabel modifierLabel;
 	private JPanel settingsPanel;
-	private JButton newSaveButton;
 	private JPanel startupPanel;
 	private JButton launchStartupButton;
 	private JPanel prestigeButtonsPanel;
@@ -83,10 +82,7 @@ public class GameWindow extends JFrame {
 		
 		upgradesPanel = new ProgramUpgradesPanel(state);
 		
-		settingsPanel = new JPanel();
-		settingsPanel.setBackground(Color.BLACK);
-		settingsPanel.setLayout(new GridLayout(0,1,0,10));
-		settingsPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+		settingsPanel = new SettingsPanel(state);
 		
 		startupPanel = new JPanel();
 		startupPanel.setBackground(Color.BLACK);
@@ -152,19 +148,6 @@ public class GameWindow extends JFrame {
 		
 		
 		
-
-		//button for new save
-		newSaveButton = new JButton("Create New Save");
-		styleButton(newSaveButton);
-		
-		newSaveButton.addActionListener(e -> {
-			state.newSave();
-			updateLabels();
-		});
-		
-		
-		
-		
 		//button for 2nd prestige "Launch Startup"
 		launchStartupButton = new JButton( "<html><div style='text-align: center;'>"
 			    + "Launch Startup<br>"
@@ -199,7 +182,6 @@ public class GameWindow extends JFrame {
 		
 		
 		
-		settingsPanel.add(newSaveButton);
 		
 		//add panels to window
 		tabbedPane.addTab("Main",  mainPanel);
