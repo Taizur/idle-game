@@ -4,6 +4,8 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.PrintWriter;
 import java.util.Scanner;
+import idlegame.save.SaveData;
+import idlegame.save.SaveManager;
 
 public class GameState {
 	private double lines;
@@ -22,9 +24,12 @@ public class GameState {
 	private double betterIDETruePrice = 1;
 	private boolean ergonomicKeyboard = false;
 	private int lifetimeProgramPoints = 0;
-	private int launchStartupPrice = 15;
+	private int launchStartupPrice;
 	private int startupCapital;
 	private double startupPriceMultiplier = 1.25;
+	private boolean unlockedSeniorDevs = false;
+	private int numSeniorDevs;
+	private int seniorDevPrice;
 	
 	
 	public GameState() {
@@ -33,7 +38,9 @@ public class GameState {
 		numJuniorDevs = 0;
 		devPrice = 10;
 		createProgramPrice = 1000;
-		launchStartupPrice = 15;
+		launchStartupPrice = 10;
+		numSeniorDevs = 0;
+		seniorDevPrice = 500;
 	}
 	
 	//getters
@@ -90,6 +97,30 @@ public class GameState {
 		 return startupCapital;
 	 }
 	 
+	 public double getGlobalMultiplier() {
+		 return globalMultiplier;
+	 }
+	 
+	 public int getNumPrograms() {
+		 return numPrograms;
+	 }
+	 
+	 public double getBetterIDETruePrice() {
+		 return betterIDETruePrice;
+	 }
+	 
+	 public boolean getUnlockedSeniorDevs() {
+		 return unlockedSeniorDevs;
+	 }
+	 
+	 public int getNumSeniorDevs() {
+		 return numSeniorDevs;
+	 }
+	 
+	 public int getSeniorDevPrice() {
+		 return seniorDevPrice;
+	 }
+	 
 	 
 	 
 	//helper methods
@@ -105,7 +136,7 @@ public class GameState {
 	
 	
 	public void updateLinesPerSecond() {
-		linesPerSecond = (numJuniorDevs * devsMultiplier) +1; 
+		linesPerSecond = ((numJuniorDevs * devsMultiplier) + (numSeniorDevs * 100) +1) * globalMultiplier; 
 	}
 	
 	public void tick() {
@@ -125,7 +156,7 @@ public class GameState {
 		lines = 0;
 		numJuniorDevs = 0;
 		devPrice = 10.0;
-		linesPerSecond = 1.0 + (numJuniorDevs * devsMultiplier);
+		updateLinesPerSecond();
 		
 		
 	}
@@ -145,69 +176,74 @@ public class GameState {
 	}
 	
 	public boolean canCreateProgram() {
-		return (lines > createProgramPrice);
+		return (lines >= createProgramPrice);
 	}
 	
 	public void saveGame() {
-		try {
-			PrintWriter writer = new PrintWriter(SAVE_FILE);
-			
-			writer.println(lines);
-			writer.println(linesPerSecond);
-			writer.println(numJuniorDevs);
-			writer.println(devPrice);
-			writer.println(globalMultiplier);
-			writer.println(programPoints);
-			writer.println(createProgramPrice);
-			writer.println(numPrograms);
-			writer.println(betterIDEPrice);
-			writer.println(betterIDELevel);
-			writer.println(devsMultiplier);
-			writer.println(betterIDETruePrice);
-			writer.println(ergonomicKeyboard);
-			writer.println(lifetimeProgramPoints);
-			writer.println(launchStartupPrice);
-			writer.println(startupCapital);
-			
-			
-			writer.close();
-		}
-		catch (FileNotFoundException e) {
-			System.out.println("Could not save game.");
+		SaveData data = toSaveData();
+		SaveManager.save(data);
+	}
+	
+	public SaveData toSaveData() {
+		SaveData data = new SaveData();
+		
+	    data.lines = lines;
+	    data.linesPerSecond = linesPerSecond;
+	    data.numJuniorDevs = numJuniorDevs;
+	    data.devPrice = devPrice;
+	    data.globalMultiplier = globalMultiplier;
+	    data.programPoints = programPoints;
+	    data.createProgramPrice = createProgramPrice;
+	    data.numPrograms = numPrograms;
+	    data.betterIDEPrice = betterIDEPrice;
+	    data.betterIDELevel = betterIDELevel;
+	    data.devsMultiplier = devsMultiplier;
+	    data.betterIDETruePrice = betterIDETruePrice;
+	    data.ergonomicKeyboard = ergonomicKeyboard;
+	    data.lifetimeProgramPoints = lifetimeProgramPoints;
+	    data.launchStartupPrice = launchStartupPrice;
+	    data.startupCapital = startupCapital;
+	    data.numSeniorDevs = numSeniorDevs;
+	    data.unlockedSeniorDevs = unlockedSeniorDevs;
+	    data.seniorDevPrice = seniorDevPrice;
+
+	    return data;
+	}
+	
+	public void loadFromSaveData(SaveData data) {
+	    lines = data.lines;
+	    linesPerSecond = data.linesPerSecond;
+	    numJuniorDevs = data.numJuniorDevs;
+	    devPrice = data.devPrice;
+	    globalMultiplier = data.globalMultiplier;
+	    programPoints = data.programPoints;
+	    createProgramPrice = data.createProgramPrice;
+	    numPrograms = data.numPrograms;
+	    betterIDEPrice = data.betterIDEPrice;
+	    betterIDELevel = data.betterIDELevel;
+	    devsMultiplier = data.devsMultiplier;
+	    betterIDETruePrice = data.betterIDETruePrice;
+	    ergonomicKeyboard = data.ergonomicKeyboard;
+	    lifetimeProgramPoints = data.lifetimeProgramPoints;
+	    launchStartupPrice = data.launchStartupPrice;
+	    startupCapital = data.startupCapital;
+	    numSeniorDevs = data.numSeniorDevs;
+	    unlockedSeniorDevs = data.unlockedSeniorDevs;
+	    seniorDevPrice = data.seniorDevPrice;
+		
+		
+		
+		
+	}
+	public void loadGame() {
+		SaveData data = SaveManager.load();
+		
+		if(data != null) {
+			loadFromSaveData(data);
 		}
 	}
 	
-	public void loadGame() {
-		try {
-			File saveFile = new File(SAVE_FILE);
-			Scanner reader = new Scanner(saveFile);
-			
-			lines = reader.nextDouble();
-			linesPerSecond = reader.nextDouble();
-			numJuniorDevs = reader.nextInt();
-			devPrice = reader.nextDouble();
-			globalMultiplier = reader.nextDouble();
-			programPoints = reader.nextInt();
-			createProgramPrice = reader.nextDouble();
-			numPrograms = reader.nextInt();
-			betterIDEPrice = reader.nextDouble();
-			betterIDELevel = reader.nextInt();
-			devsMultiplier = reader.nextDouble();
-			betterIDETruePrice = reader.nextDouble();
-			ergonomicKeyboard = reader.nextBoolean();
-			lifetimeProgramPoints = reader.nextInt();
-			launchStartupPrice = reader.nextInt();
-			startupCapital = reader.nextInt();
-			
-			reader.close();
-		}
-		
-		catch (FileNotFoundException e) {
-			System.out.println("No save file found. Starting new game.");
-			
-		}
-		
-	}
+	
 	
 	public void buyBetterIDE() {
 	    int price = (int) betterIDEPrice;
@@ -224,6 +260,8 @@ public class GameState {
 	        updateLinesPerSecond();
 	    }
 	}
+	
+	
 	
 	public boolean canBuyBetterIDE() {
 		if (programPoints >= betterIDEPrice) {
@@ -272,7 +310,6 @@ public class GameState {
 		}
 		
 		lines = 0;
-		linesPerSecond = 1;
 		numJuniorDevs = 0;
 		devPrice = 10;
 		createProgramPrice = 1000;
@@ -300,6 +337,23 @@ public class GameState {
 			tempLaunchStartupPrice = (int) (tempLaunchStartupPrice * startupPriceMultiplier + 1);
 		}
 		return tempCapital;
+	}
+	
+	public void purchaseUnlockSeniorDevs() {
+		if (startupCapital >= 1) {
+			startupCapital -= 1;
+			unlockedSeniorDevs = true;
+		}
+	}
+		
+	public void purchaseSeniorDev() {
+		if (lines >= seniorDevPrice) {
+			lines -= seniorDevPrice;
+			numSeniorDevs += 1;
+			seniorDevPrice *= 2;
+			seniorDevPrice = (int) seniorDevPrice;
+			updateLinesPerSecond();
+		}
 	}
 }
 

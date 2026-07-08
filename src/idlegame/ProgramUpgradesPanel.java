@@ -6,8 +6,10 @@ import javax.swing.JPanel;
 import javax.swing.BorderFactory;
 import java.awt.Color;
 import java.awt.GridLayout;
+import javax.swing.JButton;
 
 public class ProgramUpgradesPanel extends JPanel {
+	
 	private GameState state;
 	private JLabel programPointsLabel;
 	private JButton buyBetterIDEButton;
@@ -31,7 +33,7 @@ public class ProgramUpgradesPanel extends JPanel {
 			    "Level: " + state.getBetterIDELevel() + "<br>" +
 			    "Cost: " + String.format("%.0f", state.getBetterIDEPrice()) + " Program Points" +
 			    "</html>");
-		styleButton(buyBetterIDEButton);
+		UIUtils.styleButton(buyBetterIDEButton);
 		
 		buyBetterIDEButton.addActionListener(e -> {
 			if (!state.canBuyBetterIDE()) {
@@ -49,7 +51,7 @@ public class ProgramUpgradesPanel extends JPanel {
 			    + "Buy Ergonomic Keyboard: 4<br>"
 			    + "Quadruples the output of Junior Devs"
 			    + "</div></html>");
-		styleButton(buyErgonomicKeyboardButton);
+		UIUtils.styleButton(buyErgonomicKeyboardButton);
 		
 		buyErgonomicKeyboardButton.addActionListener(e -> {
 			state.buyErgonomicKeyboard();
@@ -92,15 +94,5 @@ public class ProgramUpgradesPanel extends JPanel {
 	        );
 	        buyErgonomicKeyboardButton.setEnabled(true);
 	    }
-	}
-	
-	
-	
-	//method to set the button styles
-	private void styleButton(JButton button) {
-	    button.setForeground(Color.WHITE);
-	    button.setBackground(Color.DARK_GRAY);
-	    button.setFocusPainted(false);
-	    button.setRolloverEnabled(false);
 	}
 }

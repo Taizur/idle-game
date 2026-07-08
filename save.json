@@ -1,0 +1,21 @@
+{
+  "lines": 2.6000000000000014,
+  "linesPerSecond": 1.0,
+  "numJuniorDevs": 0,
+  "devPrice": 10.0,
+  "globalMultiplier": 1.0,
+  "programPoints": 0,
+  "createProgramPrice": 1000.0,
+  "numPrograms": 0,
+  "betterIDEPrice": 1.0,
+  "betterIDELevel": 0,
+  "devsMultiplier": 1.0,
+  "betterIDETruePrice": 1.0,
+  "ergonomicKeyboard": false,
+  "lifetimeProgramPoints": 0,
+  "launchStartupPrice": 10,
+  "startupCapital": 0,
+  "numSeniorDevs": 0,
+  "unlockedSeniorDevs": false,
+  "seniorDevPrice": 500
+}
