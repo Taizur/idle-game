@@ -1,4 +1,4 @@
-package idlegame;
+ package idlegame;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -30,6 +30,8 @@ public class GameState {
 	private boolean unlockedSeniorDevs = false;
 	private int numSeniorDevs;
 	private int seniorDevPrice;
+	private final int SAVE_VERSION = 1;
+	private int lifetimeStartupCapital;
 	
 	
 	public GameState() {
@@ -41,6 +43,7 @@ public class GameState {
 		launchStartupPrice = 10;
 		numSeniorDevs = 0;
 		seniorDevPrice = 500;
+		lifetimeStartupCapital = 0;
 	}
 	
 	//getters
@@ -206,30 +209,30 @@ public class GameState {
 	    data.numSeniorDevs = numSeniorDevs;
 	    data.unlockedSeniorDevs = unlockedSeniorDevs;
 	    data.seniorDevPrice = seniorDevPrice;
+	    data.saveVersion = SAVE_VERSION;
+	    data.lifetimeStartupCapital = startupCapital;
 
 	    return data;
 	}
 	
 	public void loadFromSaveData(SaveData data) {
+		if (data.saveVersion < SAVE_VERSION) {
+			migrateOlderSaves(data);
+			data.saveVersion = SAVE_VERSION;
+		}
+		calculateDerviedValues();
 	    lines = data.lines;
-	    linesPerSecond = data.linesPerSecond;
 	    numJuniorDevs = data.numJuniorDevs;
-	    devPrice = data.devPrice;
 	    globalMultiplier = data.globalMultiplier;
 	    programPoints = data.programPoints;
-	    createProgramPrice = data.createProgramPrice;
 	    numPrograms = data.numPrograms;
-	    betterIDEPrice = data.betterIDEPrice;
 	    betterIDELevel = data.betterIDELevel;
-	    devsMultiplier = data.devsMultiplier;
-	    betterIDETruePrice = data.betterIDETruePrice;
 	    ergonomicKeyboard = data.ergonomicKeyboard;
 	    lifetimeProgramPoints = data.lifetimeProgramPoints;
-	    launchStartupPrice = data.launchStartupPrice;
 	    startupCapital = data.startupCapital;
 	    numSeniorDevs = data.numSeniorDevs;
 	    unlockedSeniorDevs = data.unlockedSeniorDevs;
-	    seniorDevPrice = data.seniorDevPrice;
+	    lifetimeStartupCapital = data.lifetimeStartupCapital;
 		
 		
 		
@@ -304,6 +307,7 @@ public class GameState {
 		}
 		
 		startupCapital += gainedCapital;
+		lifetimeStartupCapital += gainedCapital;
 		
 		for (int i = 0; i< gainedCapital; i++) {
 			launchStartupPrice = (int) (launchStartupPrice * startupPriceMultiplier + 1);
@@ -353,6 +357,73 @@ public class GameState {
 			seniorDevPrice *= 2;
 			seniorDevPrice = (int) seniorDevPrice;
 			updateLinesPerSecond();
+		}
+	}
+	
+	public void calculateJuniorDevPrice() {
+		devPrice = 10;
+		for (int i=0; i < numJuniorDevs; i++) {
+			devPrice = (int) (devPrice * 1.12);
+		}
+	}
+	
+	public void calculateSeniorDevPrice() {
+		seniorDevPrice = 500;
+		for (int i=0; i < numSeniorDevs; i++) {
+			seniorDevPrice = (int) 2* seniorDevPrice;
+		}
+	}
+	
+	public void calculateBetterIDEPrice() {
+		betterIDEPrice = 1;
+		betterIDETruePrice = 1;
+		for (int i=0; i < betterIDELevel; i++) {
+			betterIDETruePrice *= 1.5;
+			betterIDEPrice = (int) betterIDETruePrice;
+		}
+	}
+	
+	private void calculateCreateProgramPrice() {
+		createProgramPrice = 1000;
+	
+		for (int i = 0; i < lifetimeProgramPoints; i++) {
+			createProgramPrice *= PROGRAM_PRICE_MULTIPLIER;
+		}
+	}
+	
+	private void calculateDevsMultiplier() {
+		devsMultiplier = 1;
+		for (int i = 0; i < betterIDELevel; i++) {
+			devsMultiplier *= 1.5;
+		}
+		if (ergonomicKeyboard) { 
+			devsMultiplier *=4;
+		}
+	}
+	
+	private void calculateLaunchStartupPrice() {
+		launchStartupPrice = 10;
+		for (int i=0; i < lifetimeStartupCapital; i++) {
+			launchStartupPrice = (int) (launchStartupPrice * startupPriceMultiplier + 1);
+		}
+	}
+	
+	public void calculateDerviedValues() {
+		calculateJuniorDevPrice();
+		calculateSeniorDevPrice();
+		calculateBetterIDEPrice();
+		calculateCreateProgramPrice();
+		calculateDevsMultiplier();
+		calculateLaunchStartupPrice();
+		
+		updateLinesPerSecond();
+	}
+	
+	public void migrateOlderSaves(SaveData data) {
+		if (data.unlockedSeniorDevs) {
+			data.lifetimeStartupCapital = startupCapital + 1;
+		} else {
+			data.lifetimeStartupCapital = startupCapital;
 		}
 	}
 }
