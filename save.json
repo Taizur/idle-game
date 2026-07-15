@@ -1,16 +1,16 @@
 {
-  "lines": 23396.699999999957,
+  "lines": 1821.2999999999995,
   "numJuniorDevs": 0,
   "globalMultiplier": 1.0,
-  "programPoints": 0,
-  "numPrograms": 0,
+  "programPoints": 2,
+  "numPrograms": 2,
   "betterIDELevel": 0,
   "ergonomicKeyboard": false,
-  "lifetimeProgramPoints": 0,
-  "startupCapital": 2,
+  "lifetimeProgramPoints": 2,
+  "startupCapital": 3,
   "numSeniorDevs": 14,
   "unlockedSeniorDevs": true,
   "saveVersion": 2,
-  "lifetimeStartupCapital": 3,
+  "lifetimeStartupCapital": 4,
   "officeRented": false
 }

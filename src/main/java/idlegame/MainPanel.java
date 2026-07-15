@@ -172,6 +172,15 @@ public class MainPanel extends JPanel {
 		UIUtils.styleButton(launchStartupButton);
 		
 		launchStartupButton.addActionListener(e -> {
+
+			int choice = JOptionPane.showConfirmDialog(
+					this,
+					"Are you sure you would like to launch a new startup?\n\n" +
+							"This will reset your current progress.\n" +
+							"You will gain a new resource: Startup Capital.",
+					"Create new save?",
+					JOptionPane.YES_NO_OPTION
+			);
 			if (state.getLifetimeProgramPoints() >= state.getLaunchStartupPrice()) {
 				state.launchStartup();
 				updateLabels();
