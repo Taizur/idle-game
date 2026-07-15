@@ -30,8 +30,9 @@ public class GameState {
 	private boolean unlockedSeniorDevs = false;
 	private int numSeniorDevs;
 	private int seniorDevPrice;
-	private final int SAVE_VERSION = 1;
+	private final int SAVE_VERSION = 2;
 	private int lifetimeStartupCapital;
+	private boolean officeRented = false;
 	
 	
 	public GameState() {
@@ -124,6 +125,10 @@ public class GameState {
 		 return seniorDevPrice;
 	 }
 	 
+	 public boolean getOfficeRented() {
+		 return officeRented;
+	 }
+	 
 	 
 	 
 	//helper methods
@@ -191,26 +196,19 @@ public class GameState {
 		SaveData data = new SaveData();
 		
 	    data.lines = lines;
-	    data.linesPerSecond = linesPerSecond;
 	    data.numJuniorDevs = numJuniorDevs;
-	    data.devPrice = devPrice;
 	    data.globalMultiplier = globalMultiplier;
 	    data.programPoints = programPoints;
-	    data.createProgramPrice = createProgramPrice;
 	    data.numPrograms = numPrograms;
-	    data.betterIDEPrice = betterIDEPrice;
 	    data.betterIDELevel = betterIDELevel;
-	    data.devsMultiplier = devsMultiplier;
-	    data.betterIDETruePrice = betterIDETruePrice;
 	    data.ergonomicKeyboard = ergonomicKeyboard;
 	    data.lifetimeProgramPoints = lifetimeProgramPoints;
-	    data.launchStartupPrice = launchStartupPrice;
 	    data.startupCapital = startupCapital;
 	    data.numSeniorDevs = numSeniorDevs;
 	    data.unlockedSeniorDevs = unlockedSeniorDevs;
-	    data.seniorDevPrice = seniorDevPrice;
 	    data.saveVersion = SAVE_VERSION;
-	    data.lifetimeStartupCapital = startupCapital;
+	    data.lifetimeStartupCapital = lifetimeStartupCapital;
+	    data.officeRented = officeRented;
 
 	    return data;
 	}
@@ -220,7 +218,6 @@ public class GameState {
 			migrateOlderSaves(data);
 			data.saveVersion = SAVE_VERSION;
 		}
-		calculateDerviedValues();
 	    lines = data.lines;
 	    numJuniorDevs = data.numJuniorDevs;
 	    globalMultiplier = data.globalMultiplier;
@@ -233,6 +230,8 @@ public class GameState {
 	    numSeniorDevs = data.numSeniorDevs;
 	    unlockedSeniorDevs = data.unlockedSeniorDevs;
 	    lifetimeStartupCapital = data.lifetimeStartupCapital;
+	    officeRented = data.officeRented;
+	    calculateDerviedValues();
 		
 		
 		
@@ -292,10 +291,12 @@ public class GameState {
 	}
 
 	public void buyErgonomicKeyboard() {
-		if (programPoints >= 4) {
-			programPoints -= 4;
+		if (programPoints >= 3) {
+			programPoints -= 3;
 			ergonomicKeyboard = true;
 			devsMultiplier *=4;
+			
+			updateLinesPerSecond();
 		}
 	}
 	
@@ -325,6 +326,8 @@ public class GameState {
 		devsMultiplier = 1;
 		betterIDETruePrice = 1;
 		ergonomicKeyboard = false;
+		officeRented = false;
+		globalMultiplier =1;
 		
 		updateLinesPerSecond();
 	}
@@ -420,10 +423,35 @@ public class GameState {
 	}
 	
 	public void migrateOlderSaves(SaveData data) {
-		if (data.unlockedSeniorDevs) {
-			data.lifetimeStartupCapital = startupCapital + 1;
-		} else {
-			data.lifetimeStartupCapital = startupCapital;
+	    if (data.saveVersion < 2) {
+	        data.lifetimeStartupCapital = data.startupCapital;
+
+	        if (data.unlockedSeniorDevs) {
+	            data.lifetimeStartupCapital++;
+	        }
+	    }
+	}
+	
+	public void rentOffice() {
+		if (programPoints >= 4 && !officeRented) {
+			officeRented = true;
+			globalMultiplier *=4;
+			programPoints -= 4;
+			updateLinesPerSecond();
+		}
+	}
+	
+	
+	public void buyMaxJuniorDevs() {
+		while (lines >= devPrice) {
+			hireDev();
+		}
+	}
+	
+	
+	public void buyMaxSeniorDevs() {
+		while (lines >= seniorDevPrice) {
+			purchaseSeniorDev();
 		}
 	}
 }

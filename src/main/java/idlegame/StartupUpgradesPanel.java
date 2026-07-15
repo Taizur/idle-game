@@ -43,5 +43,14 @@ public class StartupUpgradesPanel extends JPanel{
 	
 	public void updateLabels() {
 		startupCapitalLabel.setText("Startup Capital : " + state.getStartupCapital());
+		if (state.getUnlockedSeniorDevs()) {
+			unlockSeniorDevs.setEnabled(false);
+			unlockSeniorDevs.setText("Senior devs unlocked.");
+		}
+		else if (state.getStartupCapital() > 0) {
+			unlockSeniorDevs.setEnabled(true);
+		} else {
+			unlockSeniorDevs.setEnabled(false);
+		}
 	}
 }

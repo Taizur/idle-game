@@ -24,6 +24,9 @@ public class MainPanel extends JPanel {
     private JButton createProgramButton;
     private JButton launchStartupButton;
     private JButton purchaseSeniorDevButton;
+    private JButton buyMaxJuniorDevButton;
+    private JButton buyMaxSeniorDevButton;
+    private JLabel seniorDevsLabel;
     
     
 
@@ -64,17 +67,34 @@ public class MainPanel extends JPanel {
 
 		devsLabel = new JLabel("Junior Developers: " + state.getNumJuniorDevs());
 		devsLabel.setForeground(Color.WHITE);
+		
 
 		modifierLabel = new JLabel("Each Junior Developer producing " + state.getDevsMultiplier() +" lines per second.");
 		modifierLabel.setForeground(Color.WHITE);
+		
+		seniorDevsLabel = new JLabel("Senior Devlopers: " + state.getNumSeniorDevs());
+		seniorDevsLabel.setForeground(Color.WHITE);
 		
 		statsPanel.add(linesLabel);
 		statsPanel.add(perSecondLabel);
 		statsPanel.add(devsLabel);
 		statsPanel.add(modifierLabel);
+		statsPanel.add(seniorDevsLabel);
+		
+		
+		JPanel juniorDevRow = new JPanel(new BorderLayout(10,0));
+		juniorDevRow.setBackground(Color.BLACK);
+		
+		JPanel seniorDevRow = new JPanel(new BorderLayout(10, 0));
+		seniorDevRow.setBackground(Color.BLACK);
+		
 		
 		
 		//create buttons and add to pannels
+		
+		
+
+		
 		
 		//junior dev button
 		hireJuniorDevButton = new JButton("Hire a Junior Developer: " + state.getDevPrice());
@@ -82,6 +102,17 @@ public class MainPanel extends JPanel {
 				
 		hireJuniorDevButton.addActionListener(e -> {
 			state.hireDev();
+			updateLabels();
+		});
+		
+		//max junior dev button
+		buyMaxJuniorDevButton = new JButton("Buy Max");
+		UIUtils.styleButton(buyMaxJuniorDevButton);
+		buyMaxJuniorDevButton.setPreferredSize(new java.awt.Dimension(120,45));
+		buyMaxJuniorDevButton.setVisible(true);
+		
+		buyMaxJuniorDevButton.addActionListener(e -> {
+			state.buyMaxJuniorDevs();
 			updateLabels();
 		});
 		
@@ -93,8 +124,18 @@ public class MainPanel extends JPanel {
 				state.purchaseSeniorDev();
 		});
 		
-		buttonPanel.add(hireJuniorDevButton);
-		buttonPanel.add(purchaseSeniorDevButton);
+		//max Senior dev button
+		buyMaxSeniorDevButton = new JButton("Buy Max");
+		UIUtils.styleButton(buyMaxSeniorDevButton);
+		buyMaxSeniorDevButton.setPreferredSize(new java.awt.Dimension(120,45));
+		
+		buyMaxSeniorDevButton.addActionListener(e -> {
+			state.buyMaxSeniorDevs();
+			updateLabels();
+		});
+		
+		buttonPanel.add(juniorDevRow);
+		buttonPanel.add(seniorDevRow);
 		
 		//button for creating a program (prestige)
 		createProgramButton = new JButton("Create program: " + state.getCreateProgramPrice() + " lines");
@@ -137,9 +178,16 @@ public class MainPanel extends JPanel {
 			}
 		});
 		
+		juniorDevRow.add(hireJuniorDevButton, BorderLayout.CENTER);
+		juniorDevRow.add(buyMaxJuniorDevButton, BorderLayout.EAST);
+		
+		seniorDevRow.add(purchaseSeniorDevButton, BorderLayout.CENTER);
+		seniorDevRow.add(buyMaxSeniorDevButton, BorderLayout.EAST);
+		
 		prestigeButtonsPanel.add(createProgramButton);
 		prestigeButtonsPanel.add(launchStartupButton);
     }
+		
     
     public void updateLabels() {
         boolean canLaunchStartup = state.getLifetimeProgramPoints() >= state.getLaunchStartupPrice();
@@ -149,6 +197,8 @@ public class MainPanel extends JPanel {
         perSecondLabel.setText("Lines per second: " + state.getLinesPerSecond());
         devsLabel.setText("Junior Developers: " + state.getNumJuniorDevs());
         modifierLabel.setText("Each Junior Developer producing " + state.getDevsMultiplier() + " lines per second.");
+        seniorDevsLabel.setText("Senior Devlopers: " + state.getNumSeniorDevs());
+        seniorDevsLabel.setVisible(state.getUnlockedSeniorDevs());
 
         hireJuniorDevButton.setText(String.format("Hire Junior Dev: %.1f", state.getDevPrice()) + " lines");
         hireJuniorDevButton.setEnabled(state.getLines() >= state.getDevPrice());
@@ -157,7 +207,33 @@ public class MainPanel extends JPanel {
         createProgramButton.setEnabled(state.getLines() >= state.getCreateProgramPrice());
         
         purchaseSeniorDevButton.setVisible(state.getUnlockedSeniorDevs());
-        purchaseSeniorDevButton.setText("Purchase a senior developer: " + state.getSeniorDevPrice());
+        purchaseSeniorDevButton.setText("Hire a senior developer: " + state.getSeniorDevPrice());
+        
+        
+        if (state.getLines() >= state.getSeniorDevPrice()) {
+        		purchaseSeniorDevButton.setEnabled(true);
+        } else {
+        		purchaseSeniorDevButton.setEnabled(false);
+        }
+        
+        
+        
+        if (state.getUnlockedSeniorDevs()) {
+        		buyMaxSeniorDevButton.setVisible(true);
+        		if (state.getLines() >= state.getSeniorDevPrice()) {
+        			buyMaxSeniorDevButton.setEnabled(true);
+        		} else {
+        			buyMaxSeniorDevButton.setEnabled(false);
+        		}
+        } else {
+        		buyMaxSeniorDevButton.setVisible(false);
+        }
+        
+        if (state.getLines() >= state.getDevPrice()) {
+        		buyMaxJuniorDevButton.setEnabled(true);
+        } else {
+        		buyMaxJuniorDevButton.setEnabled(false);
+        }
 
         launchStartupButton.setText(
                 "<html><center>"
@@ -171,4 +247,7 @@ public class MainPanel extends JPanel {
 
         launchStartupButton.setEnabled(canLaunchStartup);
     }
+    
+    
+    
 }

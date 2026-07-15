@@ -1,0 +1,15 @@
+# Maven build output
+target/
+
+# IntelliJ files
+.idea/
+*.iml
+
+# Eclipse leftovers
+.settings/
+.classpath
+.project
+bin/
+
+# Local save data
+save.json

@@ -14,4 +14,5 @@ public class SaveData {
 	public boolean unlockedSeniorDevs;
 	public int saveVersion;
 	public int lifetimeStartupCapital;
+	public boolean officeRented;
 }

@@ -1,6 +1,5 @@
 package idlegame;
 
-import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.BorderFactory;
@@ -14,6 +13,7 @@ public class ProgramUpgradesPanel extends JPanel {
 	private JLabel programPointsLabel;
 	private JButton buyBetterIDEButton;
 	private JButton buyErgonomicKeyboardButton;
+	private JButton rentOfficeButton;
 	
 	public ProgramUpgradesPanel(GameState state) {
 		this.state = state;
@@ -48,7 +48,7 @@ public class ProgramUpgradesPanel extends JPanel {
 		
 		//button to buy keyboard upgrade
 		buyErgonomicKeyboardButton = new JButton( "<html><div style='text-align: center;'>"
-			    + "Buy Ergonomic Keyboard: 4<br>"
+			    + "Buy Ergonomic Keyboard: 3<br>"
 			    + "Quadruples the output of Junior Devs"
 			    + "</div></html>");
 		UIUtils.styleButton(buyErgonomicKeyboardButton);
@@ -58,17 +58,39 @@ public class ProgramUpgradesPanel extends JPanel {
 			updateLabels();
 		});
 		
+		//rent office button
+		rentOfficeButton = new JButton("<html>Rent an office: 4<br>Gives a 4x multiplier to lines per second.</html>");
+		UIUtils.styleButton(rentOfficeButton);
+		rentOfficeButton.addActionListener(e -> {
+			state.rentOffice();
+		});
+		
+		
 		
 		add(programPointsLabel);
 		add(buyBetterIDEButton);
 		add(buyErgonomicKeyboardButton);
+		add(rentOfficeButton);
 		updateLabels();
 	}
+	
+	
+			
 	
 	
 	
 	//update the labels
 	public void updateLabels() {
+		if (state.getOfficeRented()) {
+			rentOfficeButton.setText("Office has been rented.");
+			rentOfficeButton.setEnabled(false);
+		} 
+		else if (state.getProgramPoints() >= 4) {
+			rentOfficeButton.setEnabled(true);
+		} else {
+			rentOfficeButton.setEnabled(false);
+		}
+		
 	    programPointsLabel.setText("Program points: " + state.getProgramPoints());
 
 	    buyBetterIDEButton.setText(
@@ -83,16 +105,13 @@ public class ProgramUpgradesPanel extends JPanel {
 	    buyBetterIDEButton.setEnabled(state.getProgramPoints() >= state.getBetterIDEPrice());
 
 	    if (state.getErgonomicKeyboard()) {
-	        buyErgonomicKeyboardButton.setText("Buy Ergonomic Keyboard: Purchased.");
+	        buyErgonomicKeyboardButton.setText("Ergonomic Keyboard purchased.");
 	        buyErgonomicKeyboardButton.setEnabled(false);
+	    } 
+	    else if (state.getProgramPoints() >= 3) {
+	    		buyErgonomicKeyboardButton.setEnabled(true);
 	    } else {
-	        buyErgonomicKeyboardButton.setText(
-	            "<html><div style='text-align: center;'>"
-	            + "Buy Ergonomic Keyboard: 4<br>"
-	            + "Quadruples the output of Junior Devs"
-	            + "</div></html>"
-	        );
-	        buyErgonomicKeyboardButton.setEnabled(true);
+	    		buyErgonomicKeyboardButton.setEnabled(false);
 	    }
 	}
 }
