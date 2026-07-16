@@ -1,9 +1,5 @@
  package idlegame;
 
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.PrintWriter;
-import java.util.Scanner;
 import idlegame.save.SaveData;
 import idlegame.save.SaveManager;
 
@@ -17,7 +13,6 @@ public class GameState {
 	private double globalMultiplier = 1.0;
 	private int programPoints = 0;
 	private final double PROGRAM_PRICE_MULTIPLIER = 1.25;
-	private final String SAVE_FILE = "save.txt";
 	private int betterIDELevel = 0;
 	private double betterIDEPrice = 1;
 	private double devsMultiplier = 1;
@@ -33,6 +28,16 @@ public class GameState {
 	private final int SAVE_VERSION = 2;
 	private int lifetimeStartupCapital;
 	private boolean officeRented = false;
+	private double automatedProgramProgress;
+	private boolean unlockedAiServerFarm = false;
+	private boolean focusAiModeEnabled = false;
+	private int juniorDevAiContribution = 1;
+	private int seniorDevAiContribution = 10;
+	private double buildAiProgress = 0;
+	private final int AI_PROGRESS_NEEDED = 10000;
+	private int numAI = 0;
+	private final int PROGRAM_PROGRESS_NEEDED = 60;
+	private boolean ideAiIntegrationUnlocked = false;
 	
 	
 	public GameState() {
@@ -45,6 +50,7 @@ public class GameState {
 		numSeniorDevs = 0;
 		seniorDevPrice = 500;
 		lifetimeStartupCapital = 0;
+		automatedProgramProgress = 0;
 	}
 	
 	//getters
@@ -81,10 +87,10 @@ public class GameState {
 		return programPoints;
 	}
 	
-	 public double getDevsMultiplier() {
+	public double getDevsMultiplier() {
 		 return devsMultiplier;
 	 }
-	 
+
 	 public boolean getErgonomicKeyboard() {
 		 return ergonomicKeyboard;
 	 }
@@ -128,6 +134,22 @@ public class GameState {
 	 public boolean getOfficeRented() {
 		 return officeRented;
 	 }
+
+	 public boolean getFocusAiModeEnabled() { return focusAiModeEnabled; }
+
+	 public boolean getAiServerFarmUnlocked() { return unlockedAiServerFarm; }
+
+	public double getBuildAiProgress() { return buildAiProgress; }
+
+	public double getAutomatedProgramProgress() { return automatedProgramProgress; }
+
+	public int getAiProgressNeeded() { return AI_PROGRESS_NEEDED; }
+
+	public int getProgramProgressNeeded() { return PROGRAM_PROGRESS_NEEDED; }
+
+	public int getNumAI() { return numAI; }
+
+	public boolean getIdeAiIntegrationUnlocked() { return ideAiIntegrationUnlocked; }
 	 
 	 
 	 
@@ -148,7 +170,21 @@ public class GameState {
 	}
 	
 	public void tick() {
-		lines += (linesPerSecond * 0.1);
+		if (!focusAiModeEnabled) {
+			lines += (linesPerSecond * 0.1);
+		} else {
+			buildAiProgress += calculateAiProgressPerSecond() * 0.1;
+			while (buildAiProgress >= AI_PROGRESS_NEEDED){
+				buildAiProgress -= AI_PROGRESS_NEEDED;
+				numAI +=1;
+			}
+		}
+		automatedProgramProgress += calculateProgramProgressPerSecond() * 0.1;
+		while (automatedProgramProgress >= PROGRAM_PROGRESS_NEEDED) {
+			automatedProgramProgress -= PROGRAM_PROGRESS_NEEDED;
+			programPoints += 1;
+			lifetimeProgramPoints += 1;
+		}
 	}
 	
 	public void createProgram() {
@@ -209,6 +245,13 @@ public class GameState {
 	    data.saveVersion = SAVE_VERSION;
 	    data.lifetimeStartupCapital = lifetimeStartupCapital;
 	    data.officeRented = officeRented;
+		data.unlockedAiServerFarm = unlockedAiServerFarm;
+		data.automatedProgramProgress = automatedProgramProgress;
+		data.focusAiModeEnabled = focusAiModeEnabled;
+		data.buildAiProgress = buildAiProgress;
+		data.numAI = numAI;
+		data.ideAiIntegrationUnlocked = ideAiIntegrationUnlocked;
+
 
 	    return data;
 	}
@@ -231,7 +274,15 @@ public class GameState {
 	    unlockedSeniorDevs = data.unlockedSeniorDevs;
 	    lifetimeStartupCapital = data.lifetimeStartupCapital;
 	    officeRented = data.officeRented;
-	    calculateDerviedValues();
+		unlockedAiServerFarm = data.unlockedAiServerFarm;
+		automatedProgramProgress = data.automatedProgramProgress;
+		focusAiModeEnabled = data.focusAiModeEnabled;
+		buildAiProgress = data.buildAiProgress;
+		numAI = data.numAI;
+		ideAiIntegrationUnlocked = data.ideAiIntegrationUnlocked;
+
+
+	    calculateDerivedValues();
 		
 		
 		
@@ -266,11 +317,7 @@ public class GameState {
 	
 	
 	public boolean canBuyBetterIDE() {
-		if (programPoints >= betterIDEPrice) {
-			return true;
-		} else {
-			return false;
-		}
+		return programPoints >= betterIDEPrice;
 	}
 	
 	public void newSave() {
@@ -358,7 +405,6 @@ public class GameState {
 			lines -= seniorDevPrice;
 			numSeniorDevs += 1;
 			seniorDevPrice *= 2;
-			seniorDevPrice = (int) seniorDevPrice;
 			updateLinesPerSecond();
 		}
 	}
@@ -373,7 +419,7 @@ public class GameState {
 	public void calculateSeniorDevPrice() {
 		seniorDevPrice = 500;
 		for (int i=0; i < numSeniorDevs; i++) {
-			seniorDevPrice = (int) 2* seniorDevPrice;
+			seniorDevPrice = 2* seniorDevPrice;
 		}
 	}
 	
@@ -411,7 +457,7 @@ public class GameState {
 		}
 	}
 	
-	public void calculateDerviedValues() {
+	public void calculateDerivedValues() {
 		calculateJuniorDevPrice();
 		calculateSeniorDevPrice();
 		calculateBetterIDEPrice();
@@ -452,6 +498,45 @@ public class GameState {
 	public void buyMaxSeniorDevs() {
 		while (lines >= seniorDevPrice) {
 			purchaseSeniorDev();
+		}
+	}
+
+	public double calculateAiProgressPerSecond() {
+		double juniorProgress = juniorDevAiContribution * numJuniorDevs;
+		double seniorProgress = seniorDevAiContribution * numSeniorDevs;
+
+		if (ideAiIntegrationUnlocked) {
+			juniorProgress *= devsMultiplier;
+		}
+
+		return juniorProgress + seniorProgress;
+	}
+
+	public double calculateProgramProgressPerSecond() {
+        return numAI;
+	}
+
+
+	public void purchaseAiServerFarm() {
+		if (startupCapital >= 3) {
+			unlockedAiServerFarm = true;
+			startupCapital -= 3;
+		}
+	}
+
+	public void toggleAiMode() {
+		if (focusAiModeEnabled) {
+			focusAiModeEnabled = false;
+
+		} else {
+			focusAiModeEnabled = true;
+		}
+	}
+
+	public void purchaseIdeAiIntegration() {
+		if (startupCapital >= 3) {
+			startupCapital -=3;
+			ideAiIntegrationUnlocked = true;
 		}
 	}
 }

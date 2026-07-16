@@ -15,4 +15,10 @@ public class SaveData {
 	public int saveVersion;
 	public int lifetimeStartupCapital;
 	public boolean officeRented;
+	public boolean unlockedAiServerFarm;
+	public double automatedProgramProgress;
+	public boolean focusAiModeEnabled = false;
+	public double buildAiProgress;
+	public int numAI;
+	public boolean ideAiIntegrationUnlocked;
 }

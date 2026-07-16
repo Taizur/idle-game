@@ -41,9 +41,11 @@ public class SettingsPanel extends JPanel{
 
 		add(newSaveButton);
 	}
-	
+
 	public void updateLabels() {
-		
+		/*
+	Placeholder method in case I need to update labels in the future.
+	 */
 	}
 
 }

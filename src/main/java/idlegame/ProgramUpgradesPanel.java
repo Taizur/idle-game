@@ -14,6 +14,7 @@ public class ProgramUpgradesPanel extends JPanel {
 	private JButton buyBetterIDEButton;
 	private JButton buyErgonomicKeyboardButton;
 	private JButton rentOfficeButton;
+
 	
 	public ProgramUpgradesPanel(GameState state) {
 		this.state = state;
@@ -87,8 +88,10 @@ public class ProgramUpgradesPanel extends JPanel {
 		} 
 		else if (state.getProgramPoints() >= 4) {
 			rentOfficeButton.setEnabled(true);
+			rentOfficeButton.setText("<html>Rent an office: 4<br>Gives a 4x multiplier to lines per second.</html>");
 		} else {
 			rentOfficeButton.setEnabled(false);
+			rentOfficeButton.setText("<html>Rent an office: 4<br>Gives a 4x multiplier to lines per second.</html>");
 		}
 		
 	    programPointsLabel.setText("Program points: " + state.getProgramPoints());
@@ -110,8 +113,16 @@ public class ProgramUpgradesPanel extends JPanel {
 	    } 
 	    else if (state.getProgramPoints() >= 3) {
 	    		buyErgonomicKeyboardButton.setEnabled(true);
+				buyErgonomicKeyboardButton.setText( "<html><div style='text-align: center;'>"
+						+ "Buy Ergonomic Keyboard: 3<br>"
+						+ "Quadruples the output of Junior Devs"
+						+ "</div></html>");
 	    } else {
 	    		buyErgonomicKeyboardButton.setEnabled(false);
+			buyErgonomicKeyboardButton.setText( "<html><div style='text-align: center;'>"
+					+ "Buy Ergonomic Keyboard: 3<br>"
+					+ "Quadruples the output of Junior Devs"
+					+ "</div></html>");
 	    }
 	}
 }
