@@ -518,9 +518,11 @@ public class GameState {
 
 
 	public void purchaseAiServerFarm() {
-		if (startupCapital >= 3) {
-			unlockedAiServerFarm = true;
-			startupCapital -= 3;
+		if (!unlockedAiServerFarm) {
+			if (startupCapital >= 3) {
+				unlockedAiServerFarm = true;
+				startupCapital -= 3;
+			}
 		}
 	}
 

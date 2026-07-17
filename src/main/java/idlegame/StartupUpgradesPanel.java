@@ -42,7 +42,7 @@ public class StartupUpgradesPanel extends JPanel{
 		aiServerFarmPanel.setBackground(Color.BLACK);
 		aiServerFarmPanel.setLayout(new BorderLayout());
 
-		purchaseAiServerFarmButton = new JButton("Purchase an AI server farm: 3 Startup Capital");
+		purchaseAiServerFarmButton = new JButton();
 		UIUtils.styleButton(purchaseAiServerFarmButton);
 
 		purchaseAiServerFarmButton.addActionListener(e -> {
@@ -60,12 +60,7 @@ public class StartupUpgradesPanel extends JPanel{
 			state.toggleAiMode();
 		});
 
-		ideAiIntegrationButton = new JButton("""
-			<html>
-			Purchase IDE–AI Integration: 3 Startup Capital<br>
-			Applies Better IDE and Ergonomic Keyboard upgrades to AI Research.
-			</html>
-			""");
+		ideAiIntegrationButton = new JButton();
 		UIUtils.styleButton(ideAiIntegrationButton);
 
 		ideAiIntegrationButton.addActionListener(e -> {
@@ -97,7 +92,14 @@ public class StartupUpgradesPanel extends JPanel{
 			unlockSeniorDevs.setEnabled(false);
 		}
 
-		purchaseAiServerFarmButton.setEnabled(state.getStartupCapital() >= 3);
+
+		if (state.getAiServerFarmUnlocked()) {
+			purchaseAiServerFarmButton.setText("AI Server Farm purchased.");
+			purchaseAiServerFarmButton.setEnabled(false);
+		} else {
+			purchaseAiServerFarmButton.setText("Purchase an AI server farm: 3 Startup Capital");
+			purchaseAiServerFarmButton.setEnabled(state.getStartupCapital() >= 3);
+		}
 
 		if (state.getFocusAiModeEnabled()) {
 			focusAiMode.setText("AI Research Mode: ON");

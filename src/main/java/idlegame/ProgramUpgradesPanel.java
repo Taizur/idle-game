@@ -23,17 +23,12 @@ public class ProgramUpgradesPanel extends JPanel {
 		setLayout(new GridLayout(0, 1, 0, 10));
 		setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 	
-		programPointsLabel = new JLabel("Program points: " + state.getProgramPoints());
+		programPointsLabel = new JLabel();
 		programPointsLabel.setForeground(Color.WHITE);
 		
 		
 		//button for IDE upgrade
-		buyBetterIDEButton = new JButton( "<html>" +
-			    "<b>Better IDE</b><br>" +
-			    "Junior Developers lines per second increases by 1.5x per level.<br>" +
-			    "Level: " + state.getBetterIDELevel() + "<br>" +
-			    "Cost: " + String.format("%.0f", state.getBetterIDEPrice()) + " Program Points" +
-			    "</html>");
+		buyBetterIDEButton = new JButton();
 		UIUtils.styleButton(buyBetterIDEButton);
 		
 		buyBetterIDEButton.addActionListener(e -> {
@@ -48,10 +43,7 @@ public class ProgramUpgradesPanel extends JPanel {
 		
 		
 		//button to buy keyboard upgrade
-		buyErgonomicKeyboardButton = new JButton( "<html><div style='text-align: center;'>"
-			    + "Buy Ergonomic Keyboard: 3<br>"
-			    + "Quadruples the output of Junior Devs"
-			    + "</div></html>");
+		buyErgonomicKeyboardButton = new JButton();
 		UIUtils.styleButton(buyErgonomicKeyboardButton);
 		
 		buyErgonomicKeyboardButton.addActionListener(e -> {
@@ -60,7 +52,7 @@ public class ProgramUpgradesPanel extends JPanel {
 		});
 		
 		//rent office button
-		rentOfficeButton = new JButton("<html>Rent an office: 4<br>Gives a 4x multiplier to lines per second.</html>");
+		rentOfficeButton = new JButton();
 		UIUtils.styleButton(rentOfficeButton);
 		rentOfficeButton.addActionListener(e -> {
 			state.rentOffice();
@@ -94,14 +86,14 @@ public class ProgramUpgradesPanel extends JPanel {
 			rentOfficeButton.setText("<html>Rent an office: 4<br>Gives a 4x multiplier to lines per second.</html>");
 		}
 		
-	    programPointsLabel.setText("Program points: " + state.getProgramPoints());
+	    programPointsLabel.setText("Program points: " + NumberFormatter.formatNumber(state.getProgramPoints()));
 
 	    buyBetterIDEButton.setText(
 	        "<html>" +
 	        "<b>Better IDE</b><br>" +
 	        "Junior Developers lines per second increases by 1.5x per level.<br>" +
 	        "Level: " + state.getBetterIDELevel() + "<br>" +
-	        "Cost: " + String.format("%.0f", state.getBetterIDEPrice()) + " Program Points" +
+	        "Cost: " + NumberFormatter.formatNumber(state.getBetterIDEPrice()) + " Program Points" +
 	        "</html>"
 	    );
 

@@ -62,31 +62,31 @@ public class MainPanel extends JPanel {
 		topPanel.add(statsPanel, BorderLayout.WEST);
 		topPanel.add(prestigeButtonsPanel, BorderLayout.EAST);
 		
-		linesLabel = new JLabel("Lines of code: 0");
+		linesLabel = new JLabel();
 		linesLabel.setForeground(Color.WHITE);
 
-		perSecondLabel = new JLabel("Lines per second: " + state.getLinesPerSecond());
+		perSecondLabel = new JLabel();
 		perSecondLabel.setForeground(Color.WHITE);
 
-		devsLabel = new JLabel("Junior Developers: " + state.getNumJuniorDevs());
+		devsLabel = new JLabel();
 		devsLabel.setForeground(Color.WHITE);
 		
 
-		modifierLabel = new JLabel("Each Junior Developer producing " + state.getDevsMultiplier() +" lines per second.");
+		modifierLabel = new JLabel();
 		modifierLabel.setForeground(Color.WHITE);
 		
-		seniorDevsLabel = new JLabel("Senior Devlopers: " + state.getNumSeniorDevs());
+		seniorDevsLabel = new JLabel();
 		seniorDevsLabel.setForeground(Color.WHITE);
 
-		aiLabel = new JLabel("Current AI Count: 0");
+		aiLabel = new JLabel();
 		aiLabel.setForeground(Color.WHITE);
 		aiLabel.setVisible(state.getAiServerFarmUnlocked());
 
-		aiProgressLabel = new JLabel("AI Research Progress: " + String.format("%.1f%%",(state.getBuildAiProgress() / state.getAiProgressNeeded()) * 100));
+		aiProgressLabel = new JLabel();
 		aiProgressLabel.setForeground(Color.WHITE);
 		aiProgressLabel.setVisible(state.getAiServerFarmUnlocked());
 
-		programProgressLabel = new JLabel("Program Creation progress: " + String.format("%.1f%%", (state.getAutomatedProgramProgress() / state.getProgramProgressNeeded()) * 100));
+		programProgressLabel = new JLabel();
 		programProgressLabel.setForeground(Color.WHITE);
 		programProgressLabel.setVisible(state.getAiServerFarmUnlocked());
 
@@ -109,7 +109,7 @@ public class MainPanel extends JPanel {
 		//create buttons and add to pannels
 
 		//junior dev button
-		hireJuniorDevButton = new JButton("Hire a Junior Developer: " + state.getDevPrice());
+		hireJuniorDevButton = new JButton();
 		UIUtils.styleButton(hireJuniorDevButton);
 				
 		hireJuniorDevButton.addActionListener(e -> {
@@ -129,7 +129,7 @@ public class MainPanel extends JPanel {
 		});
 		
 		//senior dev button
-		purchaseSeniorDevButton = new JButton("Hire a senior Developer: " + state.getSeniorDevPrice());
+		purchaseSeniorDevButton = new JButton();
 		UIUtils.styleButton(purchaseSeniorDevButton);
 		
 		purchaseSeniorDevButton.addActionListener(e -> {				
@@ -150,9 +150,8 @@ public class MainPanel extends JPanel {
 		buttonPanel.add(seniorDevRow);
 		
 		//button for creating a program (prestige)
-		createProgramButton = new JButton("Create program: " + state.getCreateProgramPrice() + " lines");
+		createProgramButton = new JButton();
 		UIUtils.styleButton(createProgramButton);
-		createProgramButton.setToolTipText("Resets current progress and awards Program Points.");
 				
 		createProgramButton.addActionListener(e -> {
 			if (!state.canCreateProgram()) {
@@ -177,11 +176,7 @@ public class MainPanel extends JPanel {
 		});
 		
 		//button for launch startup, 2nd Prestige
-		launchStartupButton = new JButton( "<html><div style='text-align: center;'>"
-			    + "Launch Startup<br>"
-			    + "Requires 15 total programs created<br>"
-			    + "Programs created: " + state.getLifetimeProgramPoints() + "/" + state.getLaunchStartupPrice()
-			    + "</div></html>");
+		launchStartupButton = new JButton();
 		UIUtils.styleButton(launchStartupButton);
 		
 		launchStartupButton.addActionListener(e -> {
@@ -191,7 +186,7 @@ public class MainPanel extends JPanel {
 					"""
 							Are you sure you would like to launch a new startup?
 							This will reset your current progress.
-							You will gain a new resource: Startup Capital.
+							You will gain: """ +" " +  NumberFormatter.formatNumber(state.calculateStartupCapital()) + " Startup Capital\n" + """
 							Create new Startup?
 							""",
 						"Launch startup?",
@@ -218,14 +213,14 @@ public class MainPanel extends JPanel {
         boolean canLaunchStartup = state.getLifetimeProgramPoints() >= state.getLaunchStartupPrice();
         String launchStartupColor = canLaunchStartup ? "white" : "#A9A9A9";
 
-        linesLabel.setText(String.format("Lines of code: %.1f", state.getLines()));
+        linesLabel.setText("Lines of code: " +  NumberFormatter.formatNumber(state.getLines()));
 
 		if (!state.getFocusAiModeEnabled()) {
-			perSecondLabel.setText(String.format("Lines per second: %.1f", state.getLinesPerSecond()));
+			perSecondLabel.setText("Lines per second: " + NumberFormatter.formatNumber(state.getLinesPerSecond()));
 		} else {
 			perSecondLabel.setText("Lines per second: 0");
 		}
-        devsLabel.setText("Junior Developers: " + state.getNumJuniorDevs());
+        devsLabel.setText("Junior Developers: " + NumberFormatter.formatNumber(state.getNumJuniorDevs()));
         modifierLabel.setText(String.format(
 				"Each Junior Developer producing %.1f lines per second.",
 				state.getDevsMultiplier() * state.getGlobalMultiplier()
@@ -233,14 +228,14 @@ public class MainPanel extends JPanel {
         seniorDevsLabel.setText("Senior Devlopers: " + state.getNumSeniorDevs());
         seniorDevsLabel.setVisible(state.getUnlockedSeniorDevs());
 
-        hireJuniorDevButton.setText(String.format("Hire Junior Dev: %.1f", state.getDevPrice()) + " lines");
+        hireJuniorDevButton.setText("Hire Junior Dev: " + NumberFormatter.formatNumber(state.getDevPrice()) + " lines");
         hireJuniorDevButton.setEnabled(state.getLines() >= state.getDevPrice());
 
-        createProgramButton.setText(String.format("Create program: %.1f", state.getCreateProgramPrice()) + " lines.");
+        createProgramButton.setText("Create program: " + NumberFormatter.formatNumber(state.getCreateProgramPrice()) + " lines.");
         createProgramButton.setEnabled(state.getLines() >= state.getCreateProgramPrice());
         
         purchaseSeniorDevButton.setVisible(state.getUnlockedSeniorDevs());
-        purchaseSeniorDevButton.setText("Hire a senior developer: " + state.getSeniorDevPrice());
+        purchaseSeniorDevButton.setText("Hire a senior developer: " + NumberFormatter.formatNumber(state.getSeniorDevPrice()));
         
         
         if (state.getLines() >= state.getSeniorDevPrice()) {
@@ -272,8 +267,8 @@ public class MainPanel extends JPanel {
                 "<html><center>"
                 + "<font color='" + launchStartupColor + "'>"
                 + "Launch Startup<br>"
-                + "Requires " + state.getLaunchStartupPrice() + " total programs created<br>"
-                + "Programs created: " + state.getLifetimeProgramPoints() + "/" + state.getLaunchStartupPrice()
+                + "Requires " + NumberFormatter.formatNumber(state.getLaunchStartupPrice()) + " total programs created<br>"
+                + "Programs created: " + NumberFormatter.formatNumber(state.getLifetimeProgramPoints())+ "/" + NumberFormatter.formatNumber(state.getLaunchStartupPrice())
                 + "</font>"
                 + "</center></html>"
         );
@@ -282,7 +277,7 @@ public class MainPanel extends JPanel {
 
 		aiProgressLabel.setText(("AI Research Progress: " + String.format("%.1f%%",(state.getBuildAiProgress() / state.getAiProgressNeeded()) * 100)));
 
-		aiLabel.setText("Current AI Count: " + state.getNumAI());
+		aiLabel.setText("Current AI Count: " + NumberFormatter.formatNumber(state.getNumAI()));
 
 		programProgressLabel.setText("Program Creation progress: " + String.format("%.1f%%", (state.getAutomatedProgramProgress() / state.getProgramProgressNeeded()) * 100));
     }
